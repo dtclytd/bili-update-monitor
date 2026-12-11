@@ -1,0 +1,31 @@
+{
+  "name": "bili-update-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "B站 UP主更新监控 —— Vercel Serverless 版（Cron 定时检查 + 多通道推送 + Web 面板）",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "tsx scripts/test-lib.ts && tsx scripts/test-push.ts",
+    "test:lib": "tsx scripts/test-lib.ts",
+    "test:push": "tsx scripts/test-push.ts"
+  },
+  "dependencies": {
+    "@types/qrcode": "^1.5.6",
+    "@upstash/redis": "^1.39.0",
+    "@vercel/functions": "^3.10.1",
+    "next": "^15",
+    "qrcode": "^1.5.4",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}

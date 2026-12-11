@@ -1,0 +1,42 @@
+# 每 5 小时触发一次检查（免费版 Hobby 必须靠它，因为 Vercel 自带 Cron 免费版一天只能跑一次）
+#
+# 使用前提：
+#   1. 代码托管在 GitHub（Vercel 通常就是这么部署的）
+#   2. 把下面的 MONITOR_URL 改成你的 Vercel 域名
+#   3. 在仓库 Settings → Secrets and variables → Actions 里添加 CRON_SECRET
+#      （值要和 Vercel 项目里的 CRON_SECRET 环境变量一致；
+#        如果你压根没设 CRON_SECRET，这步可以跳过）
+#
+# 注意：GitHub 的定时任务在「仓库连续 60 天没有提交」后会被自动暂停，
+#       会发邮件提醒，点一下就能恢复。想彻底省心可改用 Upstash QStash。
+
+name: bili-check
+
+on:
+  schedule:
+    # 注意：GitHub Actions 的 cron 用的是 UTC 时间
+    # 每 5 小时的第 0 分钟触发
+    - cron: "0 */5 * * *"
+  # 允许在 Actions 页面手动点一下就跑，方便验证配置对不对
+  workflow_dispatch:
+
+jobs:
+  hit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 触发一次检查
+        env:
+          # ⚠️ 改成你自己的 Vercel 域名（结尾不要带 /）
+          MONITOR_URL: https://your-project.vercel.app
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -e
+          echo "触发 $MONITOR_URL/api/cron/check"
+          code=$(curl -sS -o /tmp/resp.json -w "%{http_code}" -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -H "Content-Type: application/json" \
+            "$MONITOR_URL/api/cron/check")
+          echo "HTTP $code"
+          cat /tmp/resp.json || true
+          echo
+          test "$code" = "200"
